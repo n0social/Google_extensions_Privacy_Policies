@@ -1,1 +1,56 @@
 
+Summary
+All core functionality runs locally in your browser.
+We do not sell, rent, or share your data with third parties.
+We do not use analytics, advertising, or remote servers.
+We do not require an account or collect personally identifiable information.
+PDF files you open are not uploaded to any server.
+Information the Extension Handles
+1. PDF files you open
+When you open or drag in a PDF, the file is read and processed entirely on your device using bundled libraries (PDF.js and pdf-lib). We never receive a copy of your PDF.
+
+2. Annotations and edits
+While you edit, annotations (text, signatures, drawings, highlights, etc.) may be saved temporarily in browser session storage for the current editor tab so you can continue working during the same session.
+
+3. Exported files
+When you save or export, the PDF is written to your device through your browser’s normal download flow. We do not retain copies.
+
+Information We Do Not Collect
+PDF Editor — Free does not collect your name, email, passwords, browsing history, location, analytics, or any personally identifiable information.
+
+How Information Is Used
+Data handled by the Extension is used only to display, edit, annotate, fill, and export PDFs you choose to open.
+
+Data Storage and Retention
+Data	Where stored	Retention
+Open PDF & edits	In-memory in the editor tab	Until you close the tab or reload
+Annotations	Browser session storage (editor tab)	Until the browser session ends or data is cleared
+Saved/exported PDF	Your device (Downloads folder)	Controlled by you
+The Extension does not operate cloud storage or external databases.
+
+Data Sharing and Third Parties
+We do not sell, rent, or transfer user data to third parties. The Extension does not connect to external APIs for core editing. Bundled libraries run from the Extension files installed in your browser.
+
+Permissions
+PDF Editor — Free requests no special Chrome permissions beyond opening its own editor page. It does not access other websites or tabs.
+
+Your Choices
+Close the editor tab to discard in-memory edits.
+Clear browser data for the extension to remove stored preferences.
+Uninstall the Extension at any time via chrome://extensions.
+Children's Privacy
+This Extension is not directed at children under 13, and we do not knowingly collect personal information from anyone.
+
+Changes to This Policy
+We may update this Privacy Policy from time to time. If we do, we will revise the Last updated date at the top. Continued use after changes are posted constitutes acceptance of the updated policy.
+
+Chrome Web Store Data Disclosure
+In accordance with Chrome Web Store Developer Program Policies, PDF Editor — Free:
+
+Processes user-provided files (PDFs) only when you open them
+Does not collect personally identifiable information, web browsing history, user activity logs, or location data
+Does not sell or transfer user data to third parties
+Does not use user data for unrelated purposes or creditworthiness
+Contact
+Harbor Works Digital
+Email: harborworksdigital@gmail.com
