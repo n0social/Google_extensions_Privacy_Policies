@@ -1,1 +1,54 @@
+Summary
+All core functionality runs locally in your browser.
+We do not sell, rent, or share your data with third parties.
+We do not use analytics, advertising, or remote servers.
+We do not require an account or collect personally identifiable information.
+Documents you write are not uploaded to any server.
+Information the Extension Handles
+1. Document content and title
+Text and formatting you enter in the editor are autosaved to Chrome local storage (chrome.storage.local) on your device so your draft is preserved between sessions.
 
+2. Files you open or export
+When you open a DOCX file or export one, processing happens on your device. DOCX import uses the bundled Mammoth.js library. Exported files are saved through your browser’s download flow.
+
+Information We Do Not Collect
+Doc Creator — Free does not collect your name, email, passwords, browsing history, location, analytics, or any personally identifiable information.
+
+How Information Is Used
+Data handled by the Extension is used only to create, edit, autosave, import, and export documents you work on.
+
+Data Storage and Retention
+Data	Where stored	Retention
+Document draft	chrome.storage.local on your device	Until you start a new document, clear extension data, or uninstall
+Exported DOCX	Your device (Downloads folder)	Controlled by you
+The Extension does not operate cloud storage or external databases.
+
+Data Sharing and Third Parties
+We do not sell, rent, or transfer user data to third parties. The Extension does not connect to external APIs. All code runs from the Extension files installed in your browser.
+
+Permissions
+Doc Creator — Free requests one Chrome permission:
+
+storage — Autosaves your document draft locally on your device
+This permission is not used for background monitoring or unrelated purposes.
+
+Your Choices
+Use New to discard the current draft and start fresh.
+Clear extension data via chrome://extensions to remove saved drafts.
+Uninstall the Extension at any time.
+Children's Privacy
+This Extension is not directed at children under 13, and we do not knowingly collect personal information from anyone.
+
+Changes to This Policy
+We may update this Privacy Policy from time to time. If we do, we will revise the Last updated date at the top. Continued use after changes are posted constitutes acceptance of the updated policy.
+
+Chrome Web Store Data Disclosure
+In accordance with Chrome Web Store Developer Program Policies, Doc Creator — Free:
+
+Stores user-generated content (document text) locally for autosave
+Does not collect personally identifiable information, web browsing history, user activity logs, or location data
+Does not sell or transfer user data to third parties
+Does not use user data for unrelated purposes or creditworthiness
+Contact
+Harbor Works Digital
+Email: harborworksdigital@gmail.com
