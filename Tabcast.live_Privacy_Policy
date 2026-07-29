@@ -1,0 +1,102 @@
+ Tabcast Privacy Policy
+**Effective date:** July 29, 2026  
+**Last updated:** July 29, 2026  
+**Operator:** Harbor Works Digital (“we,” “us,” or “our”)  
+**Product:** Tabcast  
+**Website:** https://tabcast.live.skydav.work  
+**Contact:** harborworksdigital@gmail.com  
+This Privacy Policy explains how we handle information when you use Tabcast, including:
+- the Tabcast website and related web services;
+- the **Tabcast Relay** Windows application (`TabcastRelay.exe`); and
+- the **Tabcast Relay** Chrome extension.
+By using Tabcast, you agree to this Privacy Policy.
+---
+## 1. Summary
+| Product | What we collect | Sent to our servers? |
+|---------|-----------------|----------------------|
+| **Website / signaling** | Account, room/session, and technical data needed to run the service | Yes, as described below |
+| **TabcastRelay.exe** | Runs on your PC; stream keys and capture stay local | No stream keys or live media to Tabcast servers |
+| **Chrome extension** | Polls your local relay only | No — does not send personal data to our servers |
+**We do not sell your personal information.**
+---
+## 2. Information we collect
+### 2.1 Website and online services
+Depending on how you use the Service, we may collect:
+- **Account information** — email address and authentication credentials (stored in hashed form), display preferences, and subscription status.
+- **Usage and room data** — room IDs, session metadata, signaling messages, and technical logs (connection events, errors, timestamps) needed to operate WebRTC rooms and keep the service reliable.
+- **Billing information** — paid subscriptions are processed by Stripe. We receive customer IDs, subscription status, and limited billing metadata from Stripe. We do **not** receive full payment card numbers.
+- **Cookies and local storage** — session authentication, security tokens, theme preferences, compliance acknowledgments, and similar device-local preferences.
+- **Stream media** — Tabcast is built around peer-to-peer delivery. Live audiovisual content is generally transmitted between participants and is **not** intentionally stored on our servers as a permanent recording.
+### 2.2 Tabcast Relay (`TabcastRelay.exe`)
+The Relay is a local Windows application. On your device it may use:
+- stream destination settings you enter (for example Twitch/YouTube stream keys);
+- local capture / WebRTC ingest from your browser;
+- local logs and config under your Windows user profile (for example AppData paths used by the app).
+**Stream keys and live media are processed on your computer.** They are sent to the destinations **you** configure (for example Twitch or YouTube), not uploaded to Tabcast as a content host. The Relay binds to localhost (`127.0.0.1`) for browser ↔ relay communication.
+Optional diagnostics you export yourself (for example “Save diagnostics”) may include logs and a **redacted** config. That export stays on your machine unless **you** choose to share it.
+### 2.3 Tabcast Relay Chrome extension
+The Chrome extension is a companion to the local Relay. It:
+- polls `http://127.0.0.1` / `localhost` (relay health and status ports) on your own computer;
+- updates Tabcast tabs already open in your browser (favicon / status UI);
+- may optionally use Chrome Native Messaging to start or stop `TabcastRelay.exe` on your PC after a one-time local setup.
+**The extension does not collect, sell, or transmit personal information to Harbor Works Digital or third parties for advertising or analytics.** It does not use remote-hosted code. Network activity from the extension is limited to your local machine and messaging to open Tabcast pages.
+---
+## 3. How we use information
+We use information to:
+- provide, secure, and maintain the Service;
+- authenticate users and enforce entitlements (where applicable);
+- process subscriptions and respond to billing inquiries;
+- monitor abuse, fraud, and violations of our Terms;
+- improve performance, debug issues, and develop features;
+- send service-related notices (for example security or policy updates).
+We do **not** use Chrome extension data for advertising, profiling, or sale.
+---
+## 4. How we share information
+We may share information with:
+- **Service providers** that help us operate the Service (for example hosting, Stripe for payments, and email delivery if used);
+- **Other participants** in a session, to the extent required for P2P streaming (for example connection metadata exchanged during signaling);
+- **Authorities** when required by law or to protect rights, safety, and integrity of the Service.
+We do not sell your personal information.
+---
+## 5. Cookies and local storage
+We use essential cookies for login sessions and security tokens. Optional local storage may remember UI theme, terms acceptance, and similar preferences. You can clear cookies and site data in your browser settings; doing so may sign you out or reset local preferences.
+We do not use third-party advertising cookies for behavioral tracking across other websites. In-app display ads shown to non-subscribers, if any, are served as part of the Tabcast UI rather than through cross-site ad networks.
+---
+## 6. Data retention
+We retain account and subscription records while your account is active and for a reasonable period afterward to comply with legal obligations, resolve disputes, and enforce agreements. Technical logs are retained for a limited period appropriate for operations and security, then deleted or aggregated.
+Local Relay logs and config remain on your device until you delete them or uninstall the app.
+---
+## 7. Security
+We use industry-standard measures such as HTTPS for the website, hashed passwords where applicable, and access controls. The Relay keeps sensitive stream configuration local to your PC. No method of transmission or storage is completely secure; we cannot guarantee absolute security.
+---
+## 8. Your choices and rights
+Depending on your location, you may have rights to access, correct, delete, or export personal data, or to object to certain processing. To make a request, email **harborworksdigital@gmail.com**.
+You may:
+- uninstall the Chrome extension at any time in Chrome;
+- quit or uninstall Tabcast Relay on Windows;
+- clear browser site data for Tabcast;
+- cancel paid subscriptions through your account or the Stripe customer portal where applicable.
+---
+## 9. Children
+The Service is not directed to children under 18, and we do not knowingly collect personal information from them. If you believe a minor has provided us data, contact us and we will take appropriate steps to delete it.
+---
+## 10. International users
+If you access the Service from outside the United States, your information may be processed in the U.S. or other locations where we or our providers operate. By using the Service, you consent to such transfers subject to applicable law.
+---
+## 11. Chrome Web Store disclosures
+For the **Tabcast Relay** Chrome extension specifically:
+- **Single purpose:** Show the local Tabcast Relay connection status on Tabcast tabs and optionally start/stop the local Relay app.
+- **Data use:** The extension does not collect or share user data with the developer for purposes unrelated to that single purpose.
+- **Remote code:** The extension does not use remotely hosted code.
+- **Host access:** Limited to Tabcast site origins (content script) and localhost relay ports (status polling).
+---
+## 12. Changes to this policy
+We may update this Privacy Policy from time to time. We will post the revised policy at this URL (or an updated location linked from the Tabcast website) and update the “Last updated” date. Material changes may also be communicated through the Service or by email where appropriate.
+---
+## 13. Contact
+**Harbor Works Digital — Tabcast**  
+- Website: https://tabcast.live.skydav.work  
+- Privacy / contact: harborworksdigital@gmail.com  
+
+
+or a GitHub Pages URL if you prefer a rendered page.
