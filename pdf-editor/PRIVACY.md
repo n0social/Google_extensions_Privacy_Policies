@@ -1,14 +1,11 @@
 # Privacy Policy — PDF Editor — Free
 
+**Canonical public policy (Chrome Web Store):**  
+https://github.com/n0social/Google_extensions_Privacy_Policies/blob/main/PDF_Extensions_Privacy_Policy
+
+**In-extension copy:** `privacy/index.html` (should stay aligned with the file above).
+
 **Last updated:** June 27, 2026
-
-## Public URL (Chrome Web Store)
-
-After publishing GitHub Pages from the `/docs` folder:
-
-`https://YOUR_USERNAME.github.io/YOUR_REPO/privacy/pdf-editor.html`
-
-Full policy also ships inside the extension at `privacy/index.html`.
 
 ## Summary
 
@@ -17,7 +14,7 @@ PDF Editor — Free runs entirely in your browser. We do not operate servers, ac
 ## Data handled locally
 
 - PDF files you open (processed in-browser only)
-- Annotations (browser **session storage** for the current editing session)
+- Annotations (optional **session storage** for the current editing session)
 
 ## What we do not do
 

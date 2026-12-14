@@ -12,7 +12,9 @@ const fileInput = document.getElementById("file-input");
 const imageInput = document.getElementById("image-input");
 const textInput = document.getElementById("text-input");
 
-const CURSIVE_FONT_FAMILY = '"Dancing Script", cursive';
+const CURSIVE_FONT_FAMILY = '"Dancing Script", "Segoe Script", cursive';
+const EXPORT_FONT_FAMILY = "Helvetica, Arial, sans-serif";
+const SESSION_STORAGE_MAX_BYTES = 4_000_000;
 const imageCache = new Map();
 
 let pdfDoc = null;
@@ -36,6 +38,8 @@ let sessionSaveTimer = null;
 let pendingImage = null;
 let erasing = false;
 let eraserCommitted = false;
+let documentSessionId = "";
+let sessionPersistWarned = false;
 
 function $(id) {
   return document.getElementById(id);
@@ -64,7 +68,7 @@ function annFontSize(ann) {
   return 16;
 }
 
-function measureTextWidth(text, fontSize, fontFamily = "system-ui, sans-serif") {
+function measureTextWidth(text, fontSize, fontFamily = EXPORT_FONT_FAMILY) {
   drawCtx.save();
   drawCtx.font = `${fontSize}px ${fontFamily}`;
   const width = drawCtx.measureText(text).width;
@@ -353,7 +357,18 @@ function snapshotAnns() {
 }
 
 function sessionStorageKey() {
-  return `pdfAnn-${sourceFileName}-${pdfBytes?.length || 0}`;
+  return documentSessionId ? `pdfAnn-${documentSessionId}` : "";
+}
+
+function bytesFingerprint(bytes) {
+  if (!bytes || bytes.length === 0) return "0";
+  let hash = 2166136261;
+  const len = Math.min(bytes.length, 65536);
+  for (let i = 0; i < len; i++) {
+    hash ^= bytes[i];
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${bytes.length}-${(hash >>> 0).toString(16)}`;
 }
 
 function scheduleSessionSave() {
@@ -362,14 +377,32 @@ function scheduleSessionSave() {
 }
 
 function persistAnnotations() {
-  if (!pdfBytes) return;
+  const key = sessionStorageKey();
+  if (!pdfBytes || !key) return;
   try {
-    sessionStorage.setItem(
-      sessionStorageKey(),
-      JSON.stringify({ annotationsByPage, nextGroupId })
-    );
-  } catch {
-    /* storage full */
+    const payload = JSON.stringify({ annotationsByPage, nextGroupId });
+    if (payload.length > SESSION_STORAGE_MAX_BYTES) {
+      if (!sessionPersistWarned) {
+        sessionPersistWarned = true;
+        showMessage(
+          "This document is too large to auto-save annotations in the browser session. Export or Save before closing the tab.",
+          "info"
+        );
+      }
+      return;
+    }
+    sessionStorage.setItem(key, payload);
+  } catch (err) {
+    if (!sessionPersistWarned) {
+      sessionPersistWarned = true;
+      const name = err?.name || "";
+      showMessage(
+        name === "QuotaExceededError"
+          ? "Browser storage is full — annotation auto-save paused. Save or Export your PDF."
+          : "Could not auto-save annotations for this session.",
+        "info"
+      );
+    }
   }
 }
 
@@ -387,8 +420,17 @@ function restoreAnnotationsIfAny() {
 }
 
 function clearAnnotationSession() {
-  if (!pdfBytes) return;
-  sessionStorage.removeItem(sessionStorageKey());
+  const key = sessionStorageKey();
+  if (!key) return;
+  sessionStorage.removeItem(key);
+}
+
+function clearAllAnnotations() {
+  Object.keys(annotationsByPage).forEach((k) => delete annotationsByPage[k]);
+  selectedIndex = -1;
+  selectDrag = null;
+  undoStack.length = 0;
+  redoStack.length = 0;
 }
 
 function todayDateString() {
@@ -602,9 +644,42 @@ async function addBlankPageAfter() {
   updateUI();
 }
 
-function printPdf() {
-  if (!pdfDoc) return;
-  window.print();
+async function printPdf() {
+  if (!pdfBytes) return;
+  $("btn-print").disabled = true;
+  try {
+    showMessage("Preparing print preview…", "info");
+    const bytes = await flattenPdfToBytes(pdfBytes);
+    const blob = new Blob([bytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const frame = document.createElement("iframe");
+    frame.style.position = "fixed";
+    frame.style.right = "0";
+    frame.style.bottom = "0";
+    frame.style.width = "0";
+    frame.style.height = "0";
+    frame.style.border = "0";
+    frame.src = url;
+    document.body.appendChild(frame);
+    frame.onload = () => {
+      try {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+      } catch (err) {
+        console.error(err);
+        showMessage("Could not open print dialog.", "error");
+      }
+      setTimeout(() => {
+        frame.remove();
+        URL.revokeObjectURL(url);
+      }, 60_000);
+    };
+  } catch (err) {
+    console.error("Print failed:", err);
+    showMessage(`Could not prepare print: ${err.message || err}`, "error");
+  } finally {
+    updateUI();
+  }
 }
 
 function commitHistory() {
@@ -767,7 +842,7 @@ async function textAnnToImage(ann) {
   canvas.height = h * 2;
   const ctx = canvas.getContext("2d");
   ctx.scale(2, 2);
-  ctx.font = `${fontSize}px system-ui, sans-serif`;
+  ctx.font = `${fontSize}px ${EXPORT_FONT_FAMILY}`;
   ctx.fillStyle = ann.color || "#111827";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(ann.text, 4, fontSize);
@@ -907,7 +982,7 @@ function drawAnnotation(ann) {
   drawCtx.save();
   if (ann.type === "text") {
     const fontSize = annFontSize(ann);
-    drawCtx.font = `${fontSize}px system-ui, sans-serif`;
+    drawCtx.font = `${fontSize}px ${EXPORT_FONT_FAMILY}`;
     drawCtx.fillStyle = ann.color;
     drawCtx.textBaseline = "alphabetic";
     drawCtx.fillText(ann.text, ann.x, ann.y);
@@ -938,7 +1013,7 @@ function drawAnnotation(ann) {
     drawCtx.stroke();
   } else if (ann.type === "stamp") {
     const fontSize = annFontSize(ann);
-    drawCtx.font = `bold ${fontSize}px system-ui, sans-serif`;
+    drawCtx.font = `bold ${fontSize}px ${EXPORT_FONT_FAMILY}`;
     drawCtx.fillStyle = ann.color || "#111827";
     drawCtx.textBaseline = "alphabetic";
     drawCtx.fillText(ann.text, ann.x, ann.y);
@@ -1171,10 +1246,12 @@ async function openPdf(file) {
     undoStack.length = 0;
     redoStack.length = 0;
     pendingImage = null;
+    sessionPersistWarned = false;
     pdfBytes = new Uint8Array(await file.arrayBuffer());
+    documentSessionId = `doc-${bytesFingerprint(pdfBytes)}-${crypto.randomUUID()}`;
     pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice() }).promise;
     pageNum = 1;
-    Object.keys(annotationsByPage).forEach((k) => delete annotationsByPage[k]);
+    clearAllAnnotations();
     Object.keys(textItemsByPage).forEach((k) => delete textItemsByPage[k]);
     await renderPage();
     restoreAnnotationsIfAny();
@@ -1211,101 +1288,119 @@ async function pageScales(pageIndex, pdfPage) {
   };
 }
 
-async function savePdf() {
+async function flattenPdfToBytes(sourceBytes) {
+  const doc = await PDFLib.PDFDocument.load(sourceBytes);
+  const helvetica = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const helveticaBold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  const pages = doc.getPages();
+
+  for (const [pageIndex, anns] of Object.entries(annotationsByPage)) {
+    const page = pages[Number(pageIndex) - 1];
+    if (!page || anns.length === 0) continue;
+
+    const { scaleX, scaleY, pdfHeight } = await pageScales(pageIndex, page);
+
+    for (const ann of anns) {
+      if (ann.type === "text" || ann.type === "stamp") {
+        const fontSize = annFontSize(ann);
+        const text = ann.text;
+        const font = ann.type === "stamp" ? helveticaBold : helvetica;
+        if (isAsciiText(text)) {
+          page.drawText(text, {
+            x: ann.x * scaleX,
+            y: pdfHeight - ann.y * scaleY - fontSize * scaleY * 0.15,
+            size: fontSize * scaleY,
+            font,
+            color: hexToRgb(ann.color),
+          });
+        } else {
+          const imgData = await textAnnToImage(ann);
+          const pngBytes = dataUrlToBytes(imgData.dataUrl);
+          const pngImage = await doc.embedPng(pngBytes);
+          const tb = textAnnBounds(ann);
+          page.drawImage(pngImage, {
+            x: ann.x * scaleX,
+            y: pdfHeight - ann.y * scaleY - tb.h * scaleY,
+            width: tb.w * scaleX,
+            height: tb.h * scaleY,
+          });
+        }
+      } else if (ann.type === "whiteout") {
+        page.drawRectangle({
+          x: ann.x * scaleX,
+          y: pdfHeight - (ann.y + ann.h) * scaleY,
+          width: ann.w * scaleX,
+          height: ann.h * scaleY,
+          color: hexToRgb(ann.color || "#ffffff"),
+          opacity: 1,
+        });
+      } else if (ann.type === "highlight") {
+        const hl = ann.color && ann.color.startsWith("#") ? ann.color : "#ffff00";
+        page.drawRectangle({
+          x: ann.x * scaleX,
+          y: pdfHeight - (ann.y + ann.h) * scaleY,
+          width: ann.w * scaleX,
+          height: ann.h * scaleY,
+          color: hexToRgb(hl),
+          opacity: 0.35,
+        });
+      } else if (ann.type === "pen" && ann.points.length > 1) {
+        for (let i = 1; i < ann.points.length; i++) {
+          const p0 = ann.points[i - 1];
+          const p1 = ann.points[i];
+          page.drawLine({
+            start: { x: p0.x * scaleX, y: pdfHeight - p0.y * scaleY },
+            end: { x: p1.x * scaleX, y: pdfHeight - p1.y * scaleY },
+            thickness: ann.size * ((scaleX + scaleY) / 2),
+            color: hexToRgb(ann.color),
+          });
+        }
+      } else if (ann.type === "line") {
+        page.drawLine({
+          start: { x: ann.x1 * scaleX, y: pdfHeight - ann.y1 * scaleY },
+          end: { x: ann.x2 * scaleX, y: pdfHeight - ann.y2 * scaleY },
+          thickness: (ann.size || 2) * ((scaleX + scaleY) / 2),
+          color: hexToRgb(ann.color),
+        });
+      } else if (ann.type === "image" && ann.dataUrl) {
+        const pngBytes = dataUrlToBytes(ann.dataUrl);
+        const pngImage = await doc.embedPng(pngBytes);
+        page.drawImage(pngImage, {
+          x: ann.x * scaleX,
+          y: pdfHeight - (ann.y + ann.h) * scaleY,
+          width: ann.w * scaleX,
+          height: ann.h * scaleY,
+        });
+      }
+    }
+  }
+
+  return doc.save();
+}
+
+async function savePdf({ replaceDocument = false } = {}) {
   if (!pdfBytes) return;
 
   $("btn-save").disabled = true;
   $("btn-export").disabled = true;
 
   try {
-    const doc = await PDFLib.PDFDocument.load(pdfBytes);
-    const helvetica = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-    const pages = doc.getPages();
-
-    for (const [pageIndex, anns] of Object.entries(annotationsByPage)) {
-      const page = pages[Number(pageIndex) - 1];
-      if (!page || anns.length === 0) continue;
-
-      const { scaleX, scaleY, pdfHeight } = await pageScales(pageIndex, page);
-
-      for (const ann of anns) {
-        if (ann.type === "text" || ann.type === "stamp") {
-          const fontSize = annFontSize(ann);
-          const text = ann.text;
-          if (isAsciiText(text)) {
-            page.drawText(text, {
-              x: ann.x * scaleX,
-              y: pdfHeight - ann.y * scaleY - fontSize * scaleY * 0.15,
-              size: fontSize * scaleY,
-              font: helvetica,
-              color: hexToRgb(ann.color),
-            });
-          } else {
-            const imgData = await textAnnToImage(ann);
-            const pngBytes = dataUrlToBytes(imgData.dataUrl);
-            const pngImage = await doc.embedPng(pngBytes);
-            const tb = textAnnBounds(ann);
-            page.drawImage(pngImage, {
-              x: ann.x * scaleX,
-              y: pdfHeight - ann.y * scaleY - tb.h * scaleY,
-              width: tb.w * scaleX,
-              height: tb.h * scaleY,
-            });
-          }
-        } else if (ann.type === "whiteout") {
-          page.drawRectangle({
-            x: ann.x * scaleX,
-            y: pdfHeight - (ann.y + ann.h) * scaleY,
-            width: ann.w * scaleX,
-            height: ann.h * scaleY,
-            color: hexToRgb(ann.color || "#ffffff"),
-            opacity: 1,
-          });
-        } else if (ann.type === "highlight") {
-          const hl = ann.color && ann.color.startsWith("#") ? ann.color : "#ffff00";
-          page.drawRectangle({
-            x: ann.x * scaleX,
-            y: pdfHeight - (ann.y + ann.h) * scaleY,
-            width: ann.w * scaleX,
-            height: ann.h * scaleY,
-            color: hexToRgb(hl),
-            opacity: 0.35,
-          });
-        } else if (ann.type === "pen" && ann.points.length > 1) {
-          for (let i = 1; i < ann.points.length; i++) {
-            const p0 = ann.points[i - 1];
-            const p1 = ann.points[i];
-            page.drawLine({
-              start: { x: p0.x * scaleX, y: pdfHeight - p0.y * scaleY },
-              end: { x: p1.x * scaleX, y: pdfHeight - p1.y * scaleY },
-              thickness: ann.size * ((scaleX + scaleY) / 2),
-              color: hexToRgb(ann.color),
-            });
-          }
-        } else if (ann.type === "line") {
-          page.drawLine({
-            start: { x: ann.x1 * scaleX, y: pdfHeight - ann.y1 * scaleY },
-            end: { x: ann.x2 * scaleX, y: pdfHeight - ann.y2 * scaleY },
-            thickness: (ann.size || 2) * ((scaleX + scaleY) / 2),
-            color: hexToRgb(ann.color),
-          });
-        } else if (ann.type === "image" && ann.dataUrl) {
-          const pngBytes = dataUrlToBytes(ann.dataUrl);
-          const pngImage = await doc.embedPng(pngBytes);
-          page.drawImage(pngImage, {
-            x: ann.x * scaleX,
-            y: pdfHeight - (ann.y + ann.h) * scaleY,
-            width: ann.w * scaleX,
-            height: ann.h * scaleY,
-          });
-        }
-      }
-    }
-
-    const saved = await doc.save();
+    const saved = await flattenPdfToBytes(pdfBytes);
     downloadPdfBytes(saved, outputFilename());
-    clearAnnotationSession();
-    showMessage("PDF saved — check your Downloads folder.", "info");
+
+    if (replaceDocument) {
+      clearAnnotationSession();
+      pdfBytes = new Uint8Array(saved);
+      documentSessionId = `doc-${bytesFingerprint(pdfBytes)}-${crypto.randomUUID()}`;
+      await reloadPdfFromBytes();
+      clearAllAnnotations();
+      textItemsByPage = {};
+      pageNum = Math.min(pageNum, pdfDoc.numPages);
+      await renderPage();
+      showMessage("Saved — edits are now part of the document. Continue editing or Export a copy.", "info");
+    } else {
+      showMessage("Export downloaded — your on-screen annotations are unchanged.", "info");
+    }
   } catch (err) {
     console.error("Save failed:", err);
     showMessage(`Could not save PDF: ${err.message || err}`, "error");
@@ -1599,9 +1694,11 @@ document.body.addEventListener("drop", (e) => {
   loadPdfFile(file);
 });
 
-$("btn-save").addEventListener("click", savePdf);
-$("btn-export").addEventListener("click", savePdf);
-$("btn-print").addEventListener("click", printPdf);
+$("btn-save").addEventListener("click", () => savePdf({ replaceDocument: true }));
+$("btn-export").addEventListener("click", () => savePdf({ replaceDocument: false }));
+$("btn-print").addEventListener("click", () => {
+  printPdf();
+});
 $("btn-rotate-left").addEventListener("click", () => rotateCurrentPage(-90));
 $("btn-rotate-right").addEventListener("click", () => rotateCurrentPage(90));
 $("btn-add-page").addEventListener("click", addBlankPageAfter);

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Dancing Script";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/dancing-script-700.woff2") format("woff2");
+}
+
 * {
   box-sizing: border-box;
 }
@@ -323,4 +331,13 @@ button.primary:hover:not(:disabled) {
 .app-footer a:hover {
   color: #e2e8f0;
   text-decoration: underline;
+}
+
+.app-footer .footer-note {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: #64748b;
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
 }

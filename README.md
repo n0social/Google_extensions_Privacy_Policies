@@ -16,14 +16,14 @@ https://github.com/n0social/Google_extensions_Privacy_Policies/blob/main/PDF_Ext
 
 ## PDF Editor — Free (build copy)
 
-Synced from Chrome Web Store **v3.3.0** (extension id `ehbbjbfffobdkhambggpdclhjefgheab`).
+Maintained in-repo (extension id `ehbbjbfffobdkhambggpdclhjefgheab`). Current **v3.4.0**.
 
 | | |
 |--|--|
 | Source folder | [`pdf-editor/`](pdf-editor/) — load unpacked at `chrome://extensions` |
-| ZIP | [**dist/pdf-editor-v3.3.0.zip**](dist/pdf-editor-v3.3.0.zip) |
+| ZIP | [**dist/pdf-editor-v3.4.0.zip**](dist/pdf-editor-v3.4.0.zip) |
 
 **Direct download:**  
-https://github.com/n0social/Google_extensions_Privacy_Policies/raw/main/dist/pdf-editor-v3.3.0.zip
+https://github.com/n0social/Google_extensions_Privacy_Policies/raw/main/dist/pdf-editor-v3.4.0.zip
 
 Unzip, then **Load unpacked** and select the `pdf-editor/` folder (must contain `manifest.json`).

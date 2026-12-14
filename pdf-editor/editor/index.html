@@ -10,12 +10,6 @@
 
   <title>PDF Editor — Free</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
-
   <link rel="stylesheet" href="styles.css" />
 
 </head>
@@ -30,9 +24,9 @@
 
         <button id="btn-open" type="button">Open PDF</button>
 
-        <button id="btn-save" type="button" class="primary" disabled>Save PDF</button>
+        <button id="btn-save" type="button" class="primary" disabled title="Flatten edits into the document and continue editing">Save PDF</button>
 
-        <button id="btn-export" type="button" disabled title="Download a copy">Export</button>
+        <button id="btn-export" type="button" disabled title="Download a copy; keep on-screen annotations">Export</button>
 
         <button id="btn-print" type="button" disabled>Print</button>
 
@@ -202,6 +196,7 @@
   <input id="text-input" type="text" hidden placeholder="Type text, Enter to place" />
 
   <footer class="app-footer">
+    <p class="footer-note">On-screen text uses Helvetica to match saved PDFs; signatures use bundled Dancing Script. Non‑English text may export as images.</p>
     <a href="../privacy/index.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
   </footer>
 
