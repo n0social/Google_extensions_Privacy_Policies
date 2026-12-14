@@ -105,20 +105,37 @@ const PdfEditorUi = (() => {
     }
   }
 
+  function setReviewBannerVisible(visible) {
+    const banner = $("review-banner");
+    if (banner) banner.hidden = !visible;
+  }
+
   async function maybeReviewPrompt() {
     const banner = $("review-banner");
     if (!banner) return;
     try {
       const snooze = Number(localStorage.getItem(REVIEW_PROMPT_STORAGE_KEY) || 0);
       if (Date.now() < snooze) {
-        banner.hidden = true;
+        setReviewBannerVisible(false);
         return;
       }
       const exports = Number(localStorage.getItem(EXPORT_COUNT_KEY) || 0);
-      banner.hidden = exports < 1;
+      setReviewBannerVisible(exports >= 1);
     } catch {
-      banner.hidden = true;
+      setReviewBannerVisible(false);
     }
+  }
+
+  function snoozeReviewPrompt(days = 30) {
+    try {
+      localStorage.setItem(
+        REVIEW_PROMPT_STORAGE_KEY,
+        String(Date.now() + days * 86400000)
+      );
+    } catch {
+      /* ignore */
+    }
+    setReviewBannerVisible(false);
   }
 
   function recordSuccessfulExport() {
@@ -140,12 +157,15 @@ const PdfEditorUi = (() => {
         window.open(PDF_EDITOR_STORE_REVIEW_URL, "_blank", "noopener,noreferrer");
       });
     }
-    $("review-leave")?.addEventListener("click", () => {
+    $("review-leave")?.addEventListener("click", (e) => {
+      e.preventDefault();
       window.open(PDF_EDITOR_STORE_REVIEW_URL, "_blank", "noopener,noreferrer");
+      snoozeReviewPrompt(30);
     });
-    $("review-snooze")?.addEventListener("click", () => {
-      localStorage.setItem(REVIEW_PROMPT_STORAGE_KEY, String(Date.now() + 30 * 86400000));
-      $("review-banner").hidden = true;
+    $("review-snooze")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      snoozeReviewPrompt(30);
     });
     maybeReviewPrompt();
   }

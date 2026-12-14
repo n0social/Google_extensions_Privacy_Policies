@@ -5,6 +5,7 @@ on:
     paths:
       - "pdf-editor/**"
       - "scripts/debug-pdf-editor.sh"
+      - "scripts/check-pdf-editor-buttons.js"
       - "scripts/package-pdf-editor.sh"
       - ".github/workflows/validate-pdf-editor.yml"
   pull_request:

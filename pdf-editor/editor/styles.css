@@ -574,6 +574,10 @@ button.primary:hover:not(:disabled) {
   max-width: 640px;
 }
 
+.review-banner[hidden] {
+  display: none !important;
+}
+
 .btn-ghost {
   border: none;
   background: transparent;

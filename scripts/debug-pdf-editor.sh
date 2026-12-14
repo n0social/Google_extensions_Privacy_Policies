@@ -38,6 +38,7 @@ if (manifest.web_accessible_resources) {
   process.exit(1);
 }
 NODE
+node "$(dirname "$0")/check-pdf-editor-buttons.js"
 "$(dirname "$0")/package-pdf-editor.sh"
 ZIP="$ROOT/dist/pdf-editor-v${VERSION}.zip"
 unzip -t "$ZIP" >/dev/null
