@@ -2,10 +2,15 @@
   "manifest_version": 3,
   "name": "PDF Editor — Free",
   "short_name": "PDF Editor",
-  "version": "3.5.3",
+  "version": "3.5.4",
   "description": "Free PDF editor like pdffiller. Edit text, sign, stamp, annotate, and save — 100% local.",
   "action": {
-    "default_title": "Open PDF Editor"
+    "default_title": "Open PDF Editor",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "background": {
     "service_worker": "background.js"
