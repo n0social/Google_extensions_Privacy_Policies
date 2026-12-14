@@ -450,9 +450,17 @@ button.primary:hover:not(:disabled) {
   border-radius: 8px;
   padding: 6px;
   z-index: 50;
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 4px;
+}
+
+.more-menu.is-open {
+  display: flex;
+}
+
+.more-menu[hidden] {
+  display: none !important;
 }
 
 .more-menu button {
@@ -586,10 +594,14 @@ button.primary:hover:not(:disabled) {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.72);
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   z-index: 100;
+}
+
+.progress-overlay.is-busy {
+  display: flex;
 }
 
 .progress-overlay[hidden] {

@@ -134,9 +134,14 @@ const PdfEditorForms = (() => {
           /* field removed or unsupported */
         }
       }
-      form.updateFieldAppearances();
+      await Promise.race([
+        Promise.resolve().then(() => form.updateFieldAppearances()),
+        new Promise((_, reject) => {
+          setTimeout(() => reject(new Error("appearance update timeout")), 8000);
+        }),
+      ]);
     } catch {
-      /* no form */
+      /* no form or slow appearance update */
     }
   }
 

@@ -6,19 +6,27 @@ const PdfEditorUi = (() => {
     return document.getElementById(id);
   }
 
+  function syncProgressOverlay() {
+    const el = $("progress-overlay");
+    if (!el) return;
+    const busy = progressDepth > 0;
+    el.classList.toggle("is-busy", busy);
+    el.hidden = !busy;
+    el.setAttribute("aria-hidden", busy ? "false" : "true");
+  }
+
   function setProgress(visible, message = "Working…") {
     const el = $("progress-overlay");
     if (!el) return;
     progressDepth += visible ? 1 : -1;
     if (progressDepth < 0) progressDepth = 0;
     if ($("progress-message")) $("progress-message").textContent = message;
-    el.hidden = progressDepth === 0;
+    syncProgressOverlay();
   }
 
   function resetProgress() {
     progressDepth = 0;
-    const el = $("progress-overlay");
-    if (el) el.hidden = true;
+    syncProgressOverlay();
   }
 
   function applyTheme(theme) {
@@ -53,6 +61,7 @@ const PdfEditorUi = (() => {
     if (!menu) return;
     const open = typeof force === "boolean" ? force : menu.hidden;
     menu.hidden = !open;
+    menu.classList.toggle("is-open", open);
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
@@ -141,7 +150,18 @@ const PdfEditorUi = (() => {
     maybeReviewPrompt();
   }
 
+  function initVersionLabel() {
+    const el = $("app-version");
+    if (!el) return;
+    try {
+      el.textContent = `v${chrome.runtime.getManifest().version}`;
+    } catch {
+      el.textContent = "";
+    }
+  }
+
   function initMoreMenu() {
+    toggleMoreMenu(false);
     $("btn-more")?.addEventListener("click", (e) => {
       e.stopPropagation();
       toggleMoreMenu();
@@ -205,10 +225,14 @@ const PdfEditorUi = (() => {
     };
   }
 
+  resetProgress();
+  window.addEventListener("pageshow", () => resetProgress());
+
   return {
     setProgress,
     resetProgress,
     initTheme,
+    initVersionLabel,
     recordRecentFile,
     renderRecentFiles,
     recordSuccessfulExport,

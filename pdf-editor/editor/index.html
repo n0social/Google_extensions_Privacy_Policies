@@ -140,7 +140,7 @@
     </main>
   </div>
 
-  <div id="progress-overlay" class="progress-overlay" hidden>
+  <div id="progress-overlay" class="progress-overlay" hidden aria-hidden="true" style="display: none">
     <p id="progress-message">Working…</p>
   </div>
 
@@ -177,7 +177,7 @@
   <input id="text-input" type="text" hidden placeholder="Type text, Enter to place" />
 
   <footer class="app-footer">
-    <p class="footer-note">On-screen text uses Helvetica to match saved PDFs. Shortcuts: O open, S save, E export copy, P print.</p>
+    <p class="footer-note">On-screen text uses Helvetica to match saved PDFs. Shortcuts: O open, S save, E export copy, P print. <span id="app-version" class="app-version"></span></p>
     <a href="../privacy/index.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
     <span class="footer-sep" aria-hidden="true">·</span>
     <a id="leave-review" href="#">Leave a review</a>

@@ -1892,6 +1892,7 @@ window.__pdfEditorCore = {
 window.__pdfEditorBoot = function pdfEditorBoot() {
   PdfEditorUi.resetProgress?.();
   PdfEditorUi.initTheme();
+  PdfEditorUi.initVersionLabel?.();
   PdfEditorUi.renderRecentFiles();
   PdfEditorUi.initReviewUi();
   PdfEditorUi.initMoreMenu();
