@@ -1,213 +1,175 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8" />
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>PDF Editor — Free</title>
-
   <link rel="stylesheet" href="styles.css" />
-
 </head>
-
 <body>
-
   <header class="toolbar">
-
     <div class="toolbar-row">
-
       <div class="group">
-
-        <button id="btn-open" type="button">Open PDF</button>
-
-        <button id="btn-save" type="button" class="primary" disabled title="Flatten edits into the document and continue editing">Save PDF</button>
-
-        <button id="btn-export" type="button" disabled title="Download a copy; keep on-screen annotations">Export</button>
-
-        <button id="btn-print" type="button" disabled>Print</button>
-
+        <button id="btn-open" type="button" title="Shortcut: O">Open PDF</button>
+        <button id="btn-save" type="button" class="primary" disabled title="Shortcut: S — flatten into document">Save PDF</button>
+        <button id="btn-export" type="button" disabled title="Shortcut: E — download copy">Export copy</button>
+        <button id="btn-print" type="button" disabled title="Shortcut: P">Print</button>
+        <div class="more-wrap">
+          <button id="btn-more" type="button" aria-haspopup="true" aria-expanded="false">⋯</button>
+          <div id="more-menu" class="more-menu" hidden>
+            <button type="button" id="btn-merge">Merge another PDF…</button>
+            <button type="button" id="btn-extract">Extract current page</button>
+            <button type="button" id="btn-theme">Light mode</button>
+          </div>
+        </div>
         <input id="file-input" type="file" accept="application/pdf,.pdf" hidden />
-
         <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-
+        <input id="merge-input" type="file" accept="application/pdf,.pdf" multiple hidden />
       </div>
-
-      <div class="group page-tools">
-
+      <div class="group page-tools collapsible" id="page-tools-group">
         <button id="btn-rotate-left" type="button" disabled title="Rotate page left">↺</button>
-
         <button id="btn-rotate-right" type="button" disabled title="Rotate page right">↻</button>
-
         <button id="btn-add-page" type="button" disabled title="Add blank page after current">+ Page</button>
-
         <button id="btn-del-page" type="button" disabled title="Delete current page">− Page</button>
-
         <button id="btn-prev" type="button" disabled>← Prev</button>
-
         <span id="page-info">No document</span>
-
         <button id="btn-next" type="button" disabled>Next →</button>
-
         <button id="btn-zoom-out" type="button">−</button>
-
         <span id="zoom-info">100%</span>
-
         <button id="btn-zoom-in" type="button">+</button>
-
         <button id="btn-undo" type="button" disabled>Undo</button>
-
         <button id="btn-redo" type="button" disabled>Redo</button>
-
         <button id="btn-delete" type="button" disabled title="Delete selected">Delete</button>
-
       </div>
-
     </div>
 
-    <div class="toolbar-row">
-
+    <div class="toolbar-row tools-row">
       <div class="group tools">
-
         <span class="tool-section">Edit</span>
-
-        <button type="button" class="tool active" data-tool="select" title="Select, move, resize">Select</button>
-        <button type="button" class="tool" data-tool="edit-text" title="Click PDF text to replace">Edit Text</button>
-
-        <button type="button" class="tool" data-tool="text" title="Add new text box">Add Text</button>
-
-        <button type="button" class="tool" data-tool="whiteout" title="Cover / erase content">White Out</button>
-
-        <button type="button" class="tool" data-tool="eraser" title="Click to remove annotations">Eraser</button>
-
+        <button type="button" class="tool active" data-tool="select" title="Shortcut: V" aria-pressed="true">Select</button>
+        <button type="button" class="tool" data-tool="edit-text" title="Click PDF text to replace" aria-pressed="false">Edit Text</button>
+        <button type="button" class="tool" data-tool="text" title="Shortcut: T" aria-pressed="false">Add Text</button>
+        <button type="button" class="tool" data-tool="whiteout" title="Cover content" aria-pressed="false">White Out</button>
+        <button type="button" class="tool" data-tool="eraser" title="Remove annotations" aria-pressed="false">Eraser</button>
       </div>
-
-      <div class="group tools">
-
-        <span class="tool-section">Mark</span>
-
-        <button type="button" class="tool" data-tool="highlight" title="Highlight">Highlight</button>
-
-        <button type="button" class="tool" data-tool="pen" title="Freehand draw">Pen</button>
-
-        <button type="button" class="tool" data-tool="line" title="Straight line">Line</button>
-
-        <button type="button" class="tool" data-tool="check" title="Place checkmark">✓</button>
-
-        <button type="button" class="tool" data-tool="cross" title="Place X mark">✗</button>
-
-        <button type="button" class="tool" data-tool="date" title="Place today's date">Date</button>
-
-        <button type="button" class="tool" data-tool="image" title="Add image">Image</button>
-
-      </div>
-
+      <details class="group tools tools-collapsible" open>
+        <summary class="tool-section">Mark &amp; more</summary>
+        <div class="tools-inner">
+          <button type="button" class="tool" data-tool="highlight" title="Shortcut: H" aria-pressed="false">Highlight</button>
+          <button type="button" class="tool" data-tool="pen" title="Shortcut: D" aria-pressed="false">Pen</button>
+          <button type="button" class="tool" data-tool="line" aria-pressed="false">Line</button>
+          <button type="button" class="tool" data-tool="check" aria-pressed="false">✓</button>
+          <button type="button" class="tool" data-tool="cross" aria-pressed="false">✗</button>
+          <button type="button" class="tool" data-tool="date" aria-pressed="false">Date</button>
+          <button type="button" class="tool" data-tool="image" aria-pressed="false">Image</button>
+        </div>
+      </details>
       <div class="group tools">
         <span class="tool-section">Sign</span>
-        <button type="button" class="tool" data-tool="sign" title="Type your name, then click the PDF to sign">Sign</button>
+        <button type="button" class="tool" data-tool="sign" title="Typed cursive sign" aria-pressed="false">Type sign</button>
+        <button type="button" id="btn-draw-signature" class="btn-secondary-inline">Draw…</button>
+        <button type="button" class="tool" data-tool="sign-draw" title="Place saved drawn signature" aria-pressed="false">Place drawn</button>
         <label class="inline sign-name-label">
           Name
           <input id="sign-name-input" type="text" placeholder="Your name" maxlength="48" />
         </label>
       </div>
-
       <div class="group tools-options">
-
         <label class="inline" id="color-wrap">
-
           <span id="color-label">Color</span>
-
           <input id="color" type="color" value="#111827" />
-
         </label>
-
         <label class="inline" id="text-size-wrap" hidden>
-
           Font <input id="font-size" type="range" min="8" max="72" value="16" />
-
           <span id="font-size-label">16px</span>
-
         </label>
-
         <label class="inline" id="pen-size-wrap" hidden>
-
           Size <input id="pen-size" type="range" min="1" max="8" value="2" />
-
         </label>
-
         <label class="inline" id="sig-size-wrap" hidden>
-
           Sign <input id="sig-size" type="range" min="60" max="360" value="160" />
-
           <span id="sig-size-label">160px</span>
-
         </label>
-
       </div>
-
     </div>
-
   </header>
 
+  <div class="editor-layout">
+    <aside id="page-sidebar" class="page-sidebar" hidden>
+      <h2 class="sidebar-title">Pages</h2>
+      <p class="sidebar-hint">Drag thumbnails to reorder</p>
+      <ul id="page-thumbnails" class="page-thumbnails"></ul>
+      <section id="form-fields-panel" class="form-fields-panel" hidden>
+        <h2 class="sidebar-title">Form fields</h2>
+        <div id="form-fields-list"></div>
+      </section>
+    </aside>
 
+    <main id="workspace">
+      <section id="review-banner" class="review-banner" hidden>
+        <p>Enjoying PDF Editor? A short review helps others find it.</p>
+        <button type="button" id="review-leave" class="btn-secondary-inline">Leave a review</button>
+        <button type="button" id="review-snooze" class="btn-ghost">Not now</button>
+      </section>
 
-  <main id="workspace">
+      <p id="load-error" class="load-error" hidden></p>
 
-    <p id="load-error" class="load-error" hidden></p>
-
-    <div id="empty">
-
-      <h1>PDF Editor</h1>
-
-      <p>Edit text, sign, stamp, and save — like pdffiller, 100% free and local.</p>
-
-      <ul class="feature-list">
-
-        <li>Edit existing text or add new text</li>
-
-        <li>Sign, date stamp, checkmarks, images</li>
-
-        <li>White out, highlight, draw, erase</li>
-
-      </ul>
-
-      <button id="btn-open-empty" type="button" class="primary">Open PDF</button>
-
-    </div>
-
-    <div id="viewer" hidden>
-
-      <div id="page-wrap">
-
-        <canvas id="pdf-canvas"></canvas>
-        <canvas id="draw-canvas"></canvas>
-
+      <div id="empty">
+        <h1>PDF Editor</h1>
+        <p>Edit text, sign, stamp, and save — 100% free and local.</p>
+        <ul class="feature-list">
+          <li>Edit existing text or add new text</li>
+          <li>Draw or type signatures; merge &amp; extract pages</li>
+          <li>White out, highlight, draw, form fill</li>
+        </ul>
+        <button id="btn-open-empty" type="button" class="primary">Open PDF</button>
+        <ul id="recent-files" class="recent-files" hidden></ul>
       </div>
 
+      <div id="viewer" hidden>
+        <div id="page-wrap">
+          <canvas id="pdf-canvas"></canvas>
+          <canvas id="draw-canvas"></canvas>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="progress-overlay" class="progress-overlay" hidden>
+    <p id="progress-message">Working…</p>
+  </div>
+
+  <div id="signature-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
+    <div class="modal-card">
+      <h2 id="sig-modal-title">Draw your signature</h2>
+      <canvas id="signature-pad-canvas" width="480" height="160" tabindex="0"></canvas>
+      <div class="modal-actions">
+        <button type="button" id="sig-pad-clear">Clear</button>
+        <button type="button" id="sig-pad-cancel">Cancel</button>
+        <button type="button" id="sig-pad-use" class="primary">Use signature</button>
+      </div>
+      <h3>Saved signatures</h3>
+      <ul id="saved-signatures" class="saved-signatures"></ul>
     </div>
-
-  </main>
-
-
+  </div>
 
   <input id="text-input" type="text" hidden placeholder="Type text, Enter to place" />
 
   <footer class="app-footer">
-    <p class="footer-note">On-screen text uses Helvetica to match saved PDFs; signatures use bundled Dancing Script. Non‑English text may export as images.</p>
+    <p class="footer-note">On-screen text uses Helvetica to match saved PDFs. Shortcuts: O open, S save, E export copy, P print.</p>
     <a href="../privacy/index.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <a id="leave-review" href="#">Leave a review</a>
   </footer>
 
+  <script src="../lib/constants.js"></script>
   <script src="../lib/pdf.min.js"></script>
-
   <script src="../lib/pdf-lib.min.js"></script>
-
+  <script src="form-fields.js"></script>
+  <script src="ui-extras.js"></script>
+  <script src="signature-pad.js"></script>
+  <script src="page-sidebar.js"></script>
+  <script src="document-ops.js"></script>
   <script src="app.js"></script>
-
 </body>
-
 </html>
-
-

@@ -40,6 +40,8 @@ let erasing = false;
 let eraserCommitted = false;
 let documentSessionId = "";
 let sessionPersistWarned = false;
+let pendingDrawnSignature = null;
+const documentHooks = { onLoad: [], onPage: [] };
 
 function $(id) {
   return document.getElementById(id);
@@ -106,7 +108,7 @@ function setTool(next) {
 
   $("text-size-wrap").hidden = next !== "text" && next !== "edit-text" && next !== "check" && next !== "cross" && next !== "date";
   $("pen-size-wrap").hidden = next !== "pen" && next !== "line";
-  $("sig-size-wrap").hidden = next !== "sign";
+  $("sig-size-wrap").hidden = next !== "sign" && next !== "sign-draw";
 
   if (next === "image" && !pendingImage) {
     imageInput.click();
@@ -512,6 +514,59 @@ async function reloadPdfFromBytes() {
   textItemsByPage = {};
 }
 
+async function applyPageOrder(order) {
+  if (!pdfBytes) return;
+  commitHistory();
+  const doc = await PDFLib.PDFDocument.load(pdfBytes);
+  const newDoc = await PDFLib.PDFDocument.create();
+  const copied = await newDoc.copyPages(
+    doc,
+    order.map((i) => i - 1)
+  );
+  copied.forEach((p) => newDoc.addPage(p));
+  const newAnns = {};
+  order.forEach((oldPage, idx) => {
+    if (annotationsByPage[oldPage]) newAnns[idx + 1] = annotationsByPage[oldPage];
+  });
+  Object.keys(annotationsByPage).forEach((k) => delete annotationsByPage[k]);
+  Object.assign(annotationsByPage, newAnns);
+  pdfBytes = await newDoc.save();
+  documentSessionId = `doc-${bytesFingerprint(pdfBytes)}-${crypto.randomUUID()}`;
+  await reloadPdfFromBytes();
+  pageNum = 1;
+  textItemsByPage = {};
+  await renderPage();
+  if (typeof PdfEditorForms !== "undefined") await PdfEditorForms.scan(pdfBytes);
+  documentHooks.onLoad.forEach((fn) => fn());
+}
+
+async function replacePdfBytes(bytes, { keepAnnotations = false } = {}) {
+  pdfBytes = new Uint8Array(bytes);
+  documentSessionId = `doc-${bytesFingerprint(pdfBytes)}-${crypto.randomUUID()}`;
+  if (!keepAnnotations) clearAllAnnotations();
+  await reloadPdfFromBytes();
+  pageNum = Math.min(pageNum, pdfDoc.numPages);
+  textItemsByPage = {};
+  await renderPage();
+  if (typeof PdfEditorForms !== "undefined") await PdfEditorForms.scan(pdfBytes);
+  documentHooks.onLoad.forEach((fn) => fn());
+}
+
+async function goToPage(n) {
+  if (!pdfDoc || n < 1 || n > pdfDoc.numPages) return;
+  pageNum = n;
+  await renderPage();
+}
+
+async function reorderPages(fromPage, toPage) {
+  if (!pdfDoc) return;
+  const n = pdfDoc.numPages;
+  const order = Array.from({ length: n }, (_, i) => i + 1);
+  const [moved] = order.splice(fromPage - 1, 1);
+  order.splice(toPage - 1, 0, moved);
+  await applyPageOrder(order);
+}
+
 function reindexAnnotationsAfterDelete(deletedPage) {
   const next = {};
   for (const [page, anns] of Object.entries(annotationsByPage)) {
@@ -585,23 +640,28 @@ function transformAnn90CCW(ann, canvasW, canvasH) {
 
 async function rotateCurrentPage(delta) {
   if (!pdfBytes) return;
-  commitHistory();
-  const canvasW = drawCanvas.width;
-  const canvasH = drawCanvas.height;
-  for (const ann of pageAnns()) {
-    if (delta === 90) transformAnn90CW(ann, canvasW);
-    else if (delta === -90) transformAnn90CCW(ann, canvasW, canvasH);
-  }
+  if (typeof PdfEditorUi !== "undefined") PdfEditorUi.setProgress(true, "Rotating page…");
+  try {
+    commitHistory();
+    const canvasW = drawCanvas.width;
+    const canvasH = drawCanvas.height;
+    for (const ann of pageAnns()) {
+      if (delta === 90) transformAnn90CW(ann, canvasW);
+      else if (delta === -90) transformAnn90CCW(ann, canvasW, canvasH);
+    }
 
-  const doc = await PDFLib.PDFDocument.load(pdfBytes);
-  const page = doc.getPages()[pageNum - 1];
-  const current = page.getRotation().angle;
-  page.setRotation(PDFLib.degrees((current + delta + 360) % 360));
-  pdfBytes = await doc.save();
-  await reloadPdfFromBytes();
-  textItemsByPage = {};
-  await renderPage();
-  updateUI();
+    const doc = await PDFLib.PDFDocument.load(pdfBytes);
+    const page = doc.getPages()[pageNum - 1];
+    const current = page.getRotation().angle;
+    page.setRotation(PDFLib.degrees((current + delta + 360) % 360));
+    pdfBytes = await doc.save();
+    await reloadPdfFromBytes();
+    textItemsByPage = {};
+    await renderPage();
+    updateUI();
+  } finally {
+    if (typeof PdfEditorUi !== "undefined") PdfEditorUi.setProgress(false);
+  }
 }
 
 async function deleteCurrentPage() {
@@ -648,6 +708,7 @@ async function printPdf() {
   if (!pdfBytes) return;
   $("btn-print").disabled = true;
   try {
+    if (typeof PdfEditorUi !== "undefined") PdfEditorUi.setProgress(true, "Preparing print…");
     showMessage("Preparing print preview…", "info");
     const bytes = await flattenPdfToBytes(pdfBytes);
     const blob = new Blob([bytes], { type: "application/pdf" });
@@ -678,6 +739,7 @@ async function printPdf() {
     console.error("Print failed:", err);
     showMessage(`Could not prepare print: ${err.message || err}`, "error");
   } finally {
+    if (typeof PdfEditorUi !== "undefined") PdfEditorUi.setProgress(false);
     updateUI();
   }
 }
@@ -968,6 +1030,7 @@ async function renderPage() {
 
   await buildTextItems(pageNum);
   await redrawAnnotationsAsync();
+  documentHooks.onPage.forEach((fn) => fn());
   updateUI();
 }
 
@@ -1098,9 +1161,11 @@ function normalizeRect(x0, y0, x1, y1) {
 function showTextInput(clientX, clientY, cx, cy, initial, fontSize, onCommit) {
   textInput.style.left = `${clientX}px`;
   textInput.style.top = `${clientY}px`;
-  textInput.style.font = `${fontSize}px system-ui, sans-serif`;
+  textInput.style.font = `${fontSize}px ${EXPORT_FONT_FAMILY}`;
   textInput.style.minWidth = `${Math.max(160, measureTextWidth(initial || "M", fontSize) + 24)}px`;
   textInput.removeAttribute("hidden");
+  textInput.setAttribute("role", "textbox");
+  textInput.setAttribute("aria-label", "Annotation text");
   textInput.value = initial;
   textInput.focus();
   textInput.select();
@@ -1214,6 +1279,24 @@ function handleEditTextClick(e, p) {
   });
 }
 
+async function placeDrawnSignature(p) {
+  if (!pendingDrawnSignature) return;
+  commitHistory();
+  const w = getSigWidth();
+  const img = await loadImage(pendingDrawnSignature);
+  const h = w * (img.height / img.width);
+  pageAnns().push({
+    type: "image",
+    dataUrl: pendingDrawnSignature,
+    x: p.x,
+    y: p.y - h,
+    w,
+    h,
+  });
+  await redrawAnnotationsAsync();
+  updateUI();
+}
+
 async function placeSign(p) {
   const name = $("sign-name-input").value.trim();
   if (!name) {
@@ -1256,6 +1339,9 @@ async function openPdf(file) {
     await renderPage();
     restoreAnnotationsIfAny();
     await redrawAnnotationsAsync();
+    if (typeof PdfEditorForms !== "undefined") await PdfEditorForms.scan(pdfBytes);
+    if (typeof PdfEditorUi !== "undefined") PdfEditorUi.recordRecentFile(sourceFileName);
+    documentHooks.onLoad.forEach((fn) => fn());
     updateUI();
   } catch (err) {
     console.error("Failed to open PDF:", err);
@@ -1375,6 +1461,10 @@ async function flattenPdfToBytes(sourceBytes) {
     }
   }
 
+  if (typeof PdfEditorForms !== "undefined") {
+    await PdfEditorForms.applyToPdfLibDocument(doc);
+  }
+
   return doc.save();
 }
 
@@ -1383,10 +1473,12 @@ async function savePdf({ replaceDocument = false } = {}) {
 
   $("btn-save").disabled = true;
   $("btn-export").disabled = true;
+  if (typeof PdfEditorUi !== "undefined") PdfEditorUi.setProgress(true, "Preparing PDF…");
 
   try {
     const saved = await flattenPdfToBytes(pdfBytes);
     downloadPdfBytes(saved, outputFilename());
+    if (typeof PdfEditorUi !== "undefined") PdfEditorUi.recordSuccessfulExport();
 
     if (replaceDocument) {
       clearAnnotationSession();
@@ -1397,14 +1489,20 @@ async function savePdf({ replaceDocument = false } = {}) {
       textItemsByPage = {};
       pageNum = Math.min(pageNum, pdfDoc.numPages);
       await renderPage();
-      showMessage("Saved — edits are now part of the document. Continue editing or Export a copy.", "info");
+      if (typeof PdfEditorForms !== "undefined") await PdfEditorForms.scan(pdfBytes);
+      documentHooks.onLoad.forEach((fn) => fn());
+      showMessage(
+        "Saved — edits are in the document. Undo history was reset. Export copy anytime.",
+        "info"
+      );
     } else {
-      showMessage("Export downloaded — your on-screen annotations are unchanged.", "info");
+      showMessage("Export copy downloaded — on-screen annotations unchanged.", "info");
     }
   } catch (err) {
     console.error("Save failed:", err);
     showMessage(`Could not save PDF: ${err.message || err}`, "error");
   } finally {
+    if (typeof PdfEditorUi !== "undefined") PdfEditorUi.setProgress(false);
     updateUI();
   }
 }
@@ -1464,6 +1562,16 @@ drawCanvas.addEventListener("mousedown", (e) => {
   if (tool === "image") {
     e.preventDefault();
     placeImageAnnotation(p);
+    return;
+  }
+
+  if (tool === "sign-draw") {
+    e.preventDefault();
+    if (!pendingDrawnSignature) {
+      showMessage("Use Draw… to create a signature first.", "info");
+      return;
+    }
+    placeDrawnSignature(p);
     return;
   }
 
@@ -1753,5 +1861,45 @@ $("btn-zoom-out").addEventListener("click", async () => {
   await renderPage();
 });
 
+if (typeof PdfEditorUi !== "undefined") {
+  setTool = PdfEditorUi.enhanceSetTool(setTool);
+}
+
+window.__pdfEditorCore = {
+  getPdfDoc: () => pdfDoc,
+  getPdfBytes: () => pdfBytes,
+  getPageNum: () => pageNum,
+  goToPage,
+  applyPageOrder,
+  replacePdfBytes,
+  reorderPages,
+  setPendingDrawnSignature: (url) => {
+    pendingDrawnSignature = url;
+    setTool("sign-draw");
+    showMessage("Click the PDF to place your drawn signature.", "info");
+  },
+  setTool: (...args) => setTool(...args),
+  savePdf,
+  printPdf,
+  showMessage,
+  downloadBytes: downloadPdfBytes,
+  outputFilename,
+  getTextInputHidden: () => textInput.hasAttribute("hidden"),
+  onDocumentLoaded: (fn) => documentHooks.onLoad.push(fn),
+  onPageRendered: (fn) => documentHooks.onPage.push(fn),
+};
+
+window.__pdfEditorBoot = function pdfEditorBoot() {
+  PdfEditorUi.initTheme();
+  PdfEditorUi.renderRecentFiles();
+  PdfEditorUi.initReviewUi();
+  PdfEditorUi.initMoreMenu();
+  PdfEditorUi.initShortcuts(window.__pdfEditorCore);
+  PdfEditorSignaturePad.init();
+  PdfEditorPageSidebar.init(window.__pdfEditorCore);
+  PdfEditorDocOps.init(window.__pdfEditorCore);
+};
+
 setTool("select");
 updateUI();
+__pdfEditorBoot();

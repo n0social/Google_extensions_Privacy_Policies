@@ -1,0 +1,20 @@
+name: Validate PDF Editor
+
+on:
+  push:
+    paths:
+      - "pdf-editor/**"
+      - "scripts/debug-pdf-editor.sh"
+      - "scripts/package-pdf-editor.sh"
+      - ".github/workflows/validate-pdf-editor.yml"
+  pull_request:
+    paths:
+      - "pdf-editor/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Debug and package PDF Editor
+        run: chmod +x scripts/debug-pdf-editor.sh scripts/package-pdf-editor.sh && ./scripts/debug-pdf-editor.sh
