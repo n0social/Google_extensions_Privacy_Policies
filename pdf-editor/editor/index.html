@@ -16,10 +16,15 @@
         <button id="btn-print" type="button" disabled title="Shortcut: P">Print</button>
         <div class="more-wrap">
           <button id="btn-more" type="button" aria-haspopup="true" aria-expanded="false">⋯</button>
-          <div id="more-menu" class="more-menu" hidden>
-            <button type="button" id="btn-merge">Merge another PDF…</button>
-            <button type="button" id="btn-extract">Extract current page</button>
-            <button type="button" id="btn-theme">Light mode</button>
+          <div id="more-menu" class="more-menu" hidden role="menu" aria-label="Options">
+            <span class="menu-heading">Document</span>
+            <button type="button" id="btn-merge" role="menuitem">Merge another PDF…</button>
+            <button type="button" id="btn-extract" role="menuitem">Extract pages…</button>
+            <span class="menu-heading">Appearance</span>
+            <button type="button" id="btn-theme" role="menuitem">Light mode</button>
+            <span class="menu-sep" role="separator"></span>
+            <span class="menu-heading">Support</span>
+            <button type="button" id="btn-leave-rating" role="menuitem">Leave a rating</button>
           </div>
         </div>
         <input id="file-input" type="file" accept="application/pdf,.pdf" hidden />
@@ -139,6 +144,22 @@
     <p id="progress-message">Working…</p>
   </div>
 
+  <div id="extract-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="extract-modal-title">
+    <div class="modal-card extract-modal-card">
+      <h2 id="extract-modal-title">Extract pages</h2>
+      <p class="modal-hint">Choose pages to download as a new PDF (annotations are not included unless you Save first).</p>
+      <div class="extract-actions-row">
+        <button type="button" id="extract-select-all" class="btn-secondary-inline">Select all</button>
+        <button type="button" id="extract-select-none" class="btn-secondary-inline">Select none</button>
+      </div>
+      <div id="extract-page-list" class="extract-page-list"></div>
+      <div class="modal-actions">
+        <button type="button" id="extract-cancel">Cancel</button>
+        <button type="button" id="extract-run" class="primary">Extract</button>
+      </div>
+    </div>
+  </div>
+
   <div id="signature-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
     <div class="modal-card">
       <h2 id="sig-modal-title">Draw your signature</h2>
@@ -170,6 +191,7 @@
   <script src="signature-pad.js"></script>
   <script src="page-sidebar.js"></script>
   <script src="document-ops.js"></script>
+  <script src="extract-pages.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ const required = [
   'editor/page-sidebar.js',
   'editor/document-ops.js',
   'editor/form-fields.js',
+  'editor/extract-pages.js',
   'lib/pdf.min.js',
   'lib/pdf.worker.min.js',
   'lib/pdf-lib.min.js',

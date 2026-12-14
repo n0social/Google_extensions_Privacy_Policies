@@ -1898,6 +1898,7 @@ window.__pdfEditorBoot = function pdfEditorBoot() {
   PdfEditorSignaturePad.init();
   PdfEditorPageSidebar.init(window.__pdfEditorCore);
   PdfEditorDocOps.init(window.__pdfEditorCore);
+  PdfEditorExtract.init(window.__pdfEditorCore);
 };
 
 setTool("select");

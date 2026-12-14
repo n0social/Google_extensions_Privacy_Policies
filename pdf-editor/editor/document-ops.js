@@ -22,23 +22,36 @@ const PdfEditorDocOps = (() => {
     }
   }
 
-  async function extractCurrentPage() {
-    if (!core?.getPdfBytes()) return;
-    const pageNum = core.getPageNum();
-    PdfEditorUi.setProgress(true, "Extracting page…");
+  async function extractPages(pageNumbers) {
+    if (!core?.getPdfBytes() || !pageNumbers?.length) return;
+    const unique = [...new Set(pageNumbers)].sort((a, b) => a - b);
+    PdfEditorUi.setProgress(true, "Extracting pages…");
     try {
       const doc = await PDFLib.PDFDocument.load(core.getPdfBytes());
       const out = await PDFLib.PDFDocument.create();
-      const [copied] = await out.copyPages(doc, [pageNum - 1]);
-      out.addPage(copied);
+      const copied = await out.copyPages(
+        doc,
+        unique.map((n) => n - 1)
+      );
+      copied.forEach((p) => out.addPage(p));
       const bytes = await out.save();
-      core.downloadBytes(bytes, core.outputFilename().replace(/\.pdf$/i, `-page-${pageNum}.pdf`));
-      core.showMessage(`Extracted page ${pageNum}.`, "info");
+      const suffix =
+        unique.length === 1
+          ? `-page-${unique[0]}`
+          : `-pages-${unique.join("-")}`;
+      const base = core.outputFilename().replace(/\.pdf$/i, "");
+      core.downloadBytes(bytes, `${base}${suffix}.pdf`);
+      core.showMessage(`Extracted ${unique.length} page(s).`, "info");
     } catch (err) {
       core.showMessage(`Extract failed: ${err.message || err}`, "error");
     } finally {
       PdfEditorUi.setProgress(false);
     }
+  }
+
+  async function extractCurrentPage() {
+    if (!core?.getPdfBytes()) return;
+    await extractPages([core.getPageNum()]);
   }
 
   async function reorderPages(fromPage, toPage) {
@@ -53,7 +66,7 @@ const PdfEditorDocOps = (() => {
 
   function init(api) {
     core = api;
-    window.PdfEditorDocOps = { mergeFiles, extractCurrentPage, reorderPages };
+    window.PdfEditorDocOps = { mergeFiles, extractCurrentPage, extractPages, reorderPages };
     document.getElementById("merge-input")?.addEventListener("change", () => {
       const input = document.getElementById("merge-input");
       const files = [...(input.files || [])];

@@ -43,9 +43,15 @@ const PdfEditorUi = (() => {
 
   function toggleMoreMenu(force) {
     const menu = $("more-menu");
+    const btn = $("btn-more");
     if (!menu) return;
-    const open = force ?? menu.hidden;
+    const open = typeof force === "boolean" ? force : menu.hidden;
     menu.hidden = !open;
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function openStoreReview() {
+    window.open(PDF_EDITOR_STORE_REVIEW_URL, "_blank", "noopener,noreferrer");
   }
 
   function recordRecentFile(name) {
@@ -143,9 +149,9 @@ const PdfEditorUi = (() => {
       toggleMoreMenu(false);
       $("merge-input")?.click();
     });
-    $("btn-extract")?.addEventListener("click", () => {
+    $("btn-leave-rating")?.addEventListener("click", () => {
       toggleMoreMenu(false);
-      window.PdfEditorDocOps?.extractCurrentPage();
+      openStoreReview();
     });
   }
 
@@ -203,5 +209,7 @@ const PdfEditorUi = (() => {
     initMoreMenu,
     initShortcuts,
     enhanceSetTool,
+    toggleMoreMenu,
+    openStoreReview,
   };
 })();
