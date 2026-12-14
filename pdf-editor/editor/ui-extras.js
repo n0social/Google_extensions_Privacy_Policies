@@ -11,8 +11,14 @@ const PdfEditorUi = (() => {
     if (!el) return;
     progressDepth += visible ? 1 : -1;
     if (progressDepth < 0) progressDepth = 0;
-    $("progress-message").textContent = message;
+    if ($("progress-message")) $("progress-message").textContent = message;
     el.hidden = progressDepth === 0;
+  }
+
+  function resetProgress() {
+    progressDepth = 0;
+    const el = $("progress-overlay");
+    if (el) el.hidden = true;
   }
 
   function applyTheme(theme) {
@@ -201,6 +207,7 @@ const PdfEditorUi = (() => {
 
   return {
     setProgress,
+    resetProgress,
     initTheme,
     recordRecentFile,
     renderRecentFiles,

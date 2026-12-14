@@ -16,14 +16,14 @@ https://github.com/n0social/Google_extensions_Privacy_Policies/blob/main/PDF_Ext
 
 ## PDF Editor — Free (build copy)
 
-Maintained in-repo (extension id `ehbbjbfffobdkhambggpdclhjefgheab`). Current **v3.5.1**.
+Maintained in-repo (extension id `ehbbjbfffobdkhambggpdclhjefgheab`). Current **v3.5.2**.
 
 | | |
 |--|--|
 | Source folder | [`pdf-editor/`](pdf-editor/) — load unpacked at `chrome://extensions` |
-| ZIP | [**dist/pdf-editor-v3.5.1.zip**](dist/pdf-editor-v3.5.1.zip) |
+| ZIP | [**dist/pdf-editor-v3.5.2.zip**](dist/pdf-editor-v3.5.2.zip) |
 
 **Direct download:**  
-https://github.com/n0social/Google_extensions_Privacy_Policies/raw/main/dist/pdf-editor-v3.5.1.zip
+https://github.com/n0social/Google_extensions_Privacy_Policies/raw/main/dist/pdf-editor-v3.5.2.zip
 
 Unzip, then **Load unpacked** and select the `pdf-editor/` folder (must contain `manifest.json`).

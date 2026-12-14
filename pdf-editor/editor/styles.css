@@ -592,6 +592,10 @@ button.primary:hover:not(:disabled) {
   z-index: 100;
 }
 
+.progress-overlay[hidden] {
+  display: none !important;
+}
+
 .progress-overlay p {
   background: #1e293b;
   padding: 16px 24px;

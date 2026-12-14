@@ -1890,6 +1890,7 @@ window.__pdfEditorCore = {
 };
 
 window.__pdfEditorBoot = function pdfEditorBoot() {
+  PdfEditorUi.resetProgress?.();
   PdfEditorUi.initTheme();
   PdfEditorUi.renderRecentFiles();
   PdfEditorUi.initReviewUi();
