@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 EDITOR="$ROOT/pdf-editor"
 cd "$EDITOR"
 VERSION="$(node -pe "JSON.parse(require('fs').readFileSync('manifest.json','utf8')).version")"
@@ -38,8 +39,8 @@ if (manifest.web_accessible_resources) {
   process.exit(1);
 }
 NODE
-node "$(dirname "$0")/check-pdf-editor-buttons.js"
-"$(dirname "$0")/package-pdf-editor.sh"
+node "$SCRIPTS/check-pdf-editor-buttons.js"
+"$SCRIPTS/package-pdf-editor.sh"
 ZIP="$ROOT/dist/pdf-editor-v${VERSION}.zip"
 unzip -t "$ZIP" >/dev/null
 echo "debug OK pdf-editor v${VERSION}"
