@@ -7,9 +7,8 @@ Central privacy policy text for Harbor Works Digital Chrome extensions, plus **o
 | File | Extension |
 |------|-----------|
 | [PDF_Extensions_Privacy_Policy](PDF_Extensions_Privacy_Policy) | PDF Editor — Free |
-| [Docs_extension_Privacy_Policy](Docs_extension_Privacy_Policy) | Docs extension |
-| [Sheets_Extension_Policy](Sheets_Extension_Policy) | Sheets extension |
-| [Tabcast.live_Privacy_Policy](Tabcast.live_Privacy_Policy) | Tabcast.live |
+| [Docs_extension_Privacy_Policy](Docs_extension_Privacy_Policy) | Docs extension — Free |
+| [Sheets_Extension_Policy](Sheets_Extension_Policy) | Sheets extension — Free |
 
 **PDF Editor — public policy URL (Chrome Web Store):**  
 https://github.com/n0social/Google_extensions_Privacy_Policies/blob/main/PDF_Extensions_Privacy_Policy
